@@ -7,13 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q musicmod.zip
-      - name: Patch source
-        run: |
-          cd musicmod/src/main/java/com/example/musicmod
-          sed -i '/import net.minecraft.Util;/d' SpotifyClient.java
-          sed -i 's|Util.getPlatform().openUri(URI.create(\(.*\)));|Browser.open(\1);|' SpotifyClient.java
-          printf '%s\n' 'package com.example.musicmod;' 'public final class Browser {' '  public static void open(String url) {' '    try {' '      String os = System.getProperty("os.name").toLowerCase();' '      if (os.contains("win")) new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url).start();' '      else if (os.contains("mac")) new ProcessBuilder("open", url).start();' '      else new ProcessBuilder("xdg-open", url).start();' '    } catch (Exception e) { SpotifyClient.status = "Open this link manually: " + url; }' '  }' '}' > Browser.java
+      - run: unzip -q modkeybind.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,8 +16,8 @@ jobs:
         with:
           gradle-version: 9.2.0
       - run: gradle build
-        working-directory: musicmod
+        working-directory: modkeybind
       - uses: actions/upload-artifact@v4
         with:
-          name: musicmod-jar
-          path: musicmod/build/libs/*.jar
+          name: modkeybind-jar
+          path: modkeybind/build/libs/*.jar
